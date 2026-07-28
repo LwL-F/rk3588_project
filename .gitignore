@@ -1,0 +1,10 @@
+build/
+cmake-build-*/
+__pycache__/
+*.pyc
+*.rknn
+*.onnx
+*.h264
+*.h265
+*.log
+logs/
