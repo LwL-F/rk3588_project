@@ -1,0 +1,11 @@
+build/
+*.o
+*.ko
+*.mod
+*.mod.c
+*.symvers
+*.order
+multisensor_app
+*.yuyv
+.vscode/
+.DS_Store

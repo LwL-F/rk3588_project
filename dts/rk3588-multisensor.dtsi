@@ -1,0 +1,222 @@
+/*
+ * RK3588 三目MIPI摄像头 + MPU6050 IMU 设备树片段
+ *
+ * 使用方式：在具体板级 dts 文件（如 rk3588-your-board.dts）中：
+ *   #include "rk3588-multisensor.dtsi"
+ * 并根据实际板子的引脚分配调整 i2c 总线号、gpio 号、CSI PHY 号。
+ *
+ * 本文件里的 i2c3/i2c5/i2c6/i2c7、gpio1~4、mipi_csi2_0~2、rkcif_mipi_lvds0~2、
+ * isp0~2 均为 RK3588 常见评估板上的典型分配，实际以你的板子 schematic 为准。
+ */
+
+/* ============================================================
+ * 摄像头 0：接 CSI RX PHY 0，I2C3，寄存器地址 0x36
+ * ============================================================ */
+&i2c3 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	ov5647_0: ov5647@36 {
+		compatible = "ovti,ov5647-custom";
+		reg = <0x36>;
+		clocks = <&cru CLK_CAM0_OUT>;
+		clock-names = "xvclk";
+		clock-frequency = <24000000>;
+
+		avdd-supply = <&vcc_cam0>;
+		dovdd-supply = <&vcc_cam0_io>;
+		dvdd-supply = <&vcc_cam0_core>;
+
+		reset-gpios = <&gpio1 RK_PA0 GPIO_ACTIVE_LOW>;
+		pwdn-gpios  = <&gpio1 RK_PA1 GPIO_ACTIVE_HIGH>;
+
+		rotation = <0>;
+		orientation = <0>;
+		/* sensor_id 用于用户态区分三路数据来源，与设备树无直接关系，
+		 * 由 v4l2 device node 顺序 (/dev/video0/1/2) 决定，
+		 * 此处仅作为文档标注 */
+		sensor-id = <0>;
+
+		port {
+			cam0_out: endpoint {
+				remote-endpoint = <&mipi_in_ucam0>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&mipi_csi2_0 {
+	status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			mipi_in_ucam0: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&cam0_out>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&rkcif_mipi_lvds0 {
+	status = "okay";
+};
+
+&isp0_mipi_in {
+	status = "okay";
+};
+
+/* ============================================================
+ * 摄像头 1：接 CSI RX PHY 1，I2C5，寄存器地址 0x36
+ * ============================================================ */
+&i2c5 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	ov5647_1: ov5647@36 {
+		compatible = "ovti,ov5647-custom";
+		reg = <0x36>;
+		clocks = <&cru CLK_CAM1_OUT>;
+		clock-names = "xvclk";
+		clock-frequency = <24000000>;
+
+		avdd-supply = <&vcc_cam1>;
+		dovdd-supply = <&vcc_cam1_io>;
+		dvdd-supply = <&vcc_cam1_core>;
+
+		reset-gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
+		pwdn-gpios  = <&gpio1 RK_PA3 GPIO_ACTIVE_HIGH>;
+
+		rotation = <0>;
+		orientation = <0>;
+		sensor-id = <1>;
+
+		port {
+			cam1_out: endpoint {
+				remote-endpoint = <&mipi_in_ucam1>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&mipi_csi2_1 {
+	status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			mipi_in_ucam1: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&cam1_out>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&rkcif_mipi_lvds1 {
+	status = "okay";
+};
+
+&isp1_mipi_in {
+	status = "okay";
+};
+
+/* ============================================================
+ * 摄像头 2：接 CSI RX PHY 2，I2C6，寄存器地址 0x36
+ * ============================================================ */
+&i2c6 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	ov5647_2: ov5647@36 {
+		compatible = "ovti,ov5647-custom";
+		reg = <0x36>;
+		clocks = <&cru CLK_CAM2_OUT>;
+		clock-names = "xvclk";
+		clock-frequency = <24000000>;
+
+		avdd-supply = <&vcc_cam2>;
+		dovdd-supply = <&vcc_cam2_io>;
+		dvdd-supply = <&vcc_cam2_core>;
+
+		reset-gpios = <&gpio1 RK_PA4 GPIO_ACTIVE_LOW>;
+		pwdn-gpios  = <&gpio1 RK_PA5 GPIO_ACTIVE_HIGH>;
+
+		rotation = <0>;
+		orientation = <0>;
+		sensor-id = <2>;
+
+		port {
+			cam2_out: endpoint {
+				remote-endpoint = <&mipi_in_ucam2>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&mipi_csi2_2 {
+	status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			mipi_in_ucam2: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&cam2_out>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&rkcif_mipi_lvds2 {
+	status = "okay";
+};
+
+&isp2_mipi_in {
+	status = "okay";
+};
+
+/* ============================================================
+ * IMU：MPU6050，I2C7，寄存器地址 0x68，INT接GPIO4_PC3
+ * ============================================================ */
+&i2c7 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	mpu6050: mpu6050@68 {
+		compatible = "invensense,mpu6050-custom";
+		reg = <0x68>;
+
+		/* 中断模式：数据就绪时触发。若板子未接INT引脚，
+		 * 驱动会在 probe 时检测不到 interrupt 属性，自动退化为
+		 * hrtimer 轮询模式（见 mpu6050_ts.c），此处可整段删除。 */
+		interrupt-parent = <&gpio4>;
+		interrupts = <RK_PC3 IRQ_TYPE_EDGE_RISING>;
+
+		/* 安装矩阵：IMU与机身坐标系的旋转关系，单位阵表示无需旋转 */
+		mount-matrix = "1", "0", "0",
+			       "0", "1", "0",
+			       "0", "0", "1";
+
+		/* 采样率与量程，驱动 probe 时按此配置寄存器 */
+		sample-rate-hz = <200>;
+		gyro-range-dps = <500>;   /* ±500 dps */
+		accel-range-g = <4>;      /* ±4g */
+	};
+};
